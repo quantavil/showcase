@@ -1,0 +1,346 @@
+/* The chosen project's colours are copied to the body, so the whole page takes its theme. */
+@property --bg {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #101114;
+}
+@property --fg {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #f2f3ee;
+}
+@property --accent {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #f2f3ee;
+}
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+html {
+  -webkit-text-size-adjust: 100%;
+}
+body {
+  min-height: 100svh;
+  display: flex;
+  flex-direction: column;
+  overflow-x: clip;
+  background:
+    radial-gradient(
+      90% 70% at 50% 35%,
+      color-mix(in oklab, var(--accent) 22%, transparent),
+      transparent
+    ),
+    var(--bg);
+  color: var(--fg);
+  font:
+    1.0625rem/1.5 "Figtree Variable",
+    system-ui,
+    sans-serif;
+}
+h1,
+h2 {
+  font-family: "Bricolage Grotesque Variable", system-ui, sans-serif;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+  line-height: 1;
+}
+a {
+  color: inherit;
+  text-underline-offset: 0.2em;
+}
+:focus-visible {
+  outline: 3px solid currentColor;
+  outline-offset: 3px;
+}
+.sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0.5rem clamp(1.25rem, 4vw, 3rem);
+  font-weight: 650;
+}
+h1 {
+  font-size: 1.35rem;
+}
+header a {
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+}
+
+.card {
+  display: block;
+  text-decoration: none;
+}
+.card span {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: #fff;
+}
+picture,
+.card img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: top;
+}
+pre {
+  height: 100%;
+  overflow: hidden;
+  padding: clamp(1rem, 4%, 2.5rem) clamp(1.5rem, 7%, 4rem);
+  background: #0e0f12;
+  color: #a9adb6;
+  font:
+    clamp(0.8rem, 1.6vw, 1.35rem)/1.8 ui-monospace,
+    monospace;
+  white-space: pre-wrap;
+}
+pre b {
+  color: var(--accent);
+  font-weight: 600;
+}
+.caption {
+  text-align: center;
+  padding: 1rem 1.25rem;
+}
+h2 {
+  font-size: clamp(2.25rem, 6svh, 3.75rem);
+  font-stretch: 80%;
+}
+.caption p {
+  max-width: 34rem;
+  margin: 0.4rem auto 0;
+  text-wrap: balance;
+}
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 0.5rem 1.5rem;
+  padding-top: 0.6rem;
+  font-weight: 650;
+}
+.button {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 48px;
+  padding: 0 1.6rem;
+  border-radius: 999px;
+  background: var(--accent);
+  color: var(--on-accent);
+  text-decoration: none;
+}
+.button::after {
+  content: "↗";
+}
+
+/* Without JavaScript: a plain list. */
+html:not(.picking) article {
+  width: min(60rem, 100% - 2.5rem);
+  margin: 0 auto 3rem;
+}
+html:not(.picking) .card {
+  height: min(60svh, 34rem);
+}
+
+/* The carousel. */
+.picking main {
+  /* The chosen card's size, a sliver's width, the space between, and the lean. */
+  --card-h: max(6rem, min(100svh - 17rem, 40vw));
+  --card-w: min(64vw, var(--card-h) * 1.6);
+  /* Centres the card and its caption in the space below the header. */
+  --top: max(0.5rem, (100% - var(--card-h) - 12rem) / 2);
+  --thin: clamp(3rem, 6vw, 6rem);
+  --gap: 0.9rem;
+  --lean: calc(var(--card-h) * 0.028);
+  /* The angle that lean makes: the picture leans with its card, so nothing is cut off. */
+  --skew: -3.2deg;
+  position: relative;
+  flex: 1;
+  min-height: calc(var(--card-h) + 12.5rem);
+  overflow: clip;
+  touch-action: pan-y pinch-zoom;
+  user-select: none;
+  cursor: grab;
+}
+.picking main.dragging {
+  cursor: grabbing;
+}
+.picking article {
+  position: static;
+}
+.picking .card {
+  position: absolute;
+  top: var(--top);
+  /* Wider than it looks, by the lean on each side. */
+  left: calc(50% - var(--card-w) / 2 - var(--lean));
+  width: calc(var(--card-w) + 2 * var(--lean));
+  height: var(--card-h);
+  /* The part of the card that shows: all of it when chosen, a sliver otherwise. */
+  --show: calc(var(--thin) + (var(--card-w) - var(--thin)) * var(--near));
+  --cut: calc((var(--card-w) - var(--show)) / 2 + var(--lean));
+  /* Distance from the middle: half the chosen card for the first step, one sliver after that. */
+  translate: calc(
+      clamp(-1, var(--d), 1) * ((var(--card-w) + var(--thin)) / 2 + var(--gap)) +
+        (var(--d) - clamp(-1, var(--d), 1)) * (var(--thin) + var(--gap))
+    )
+    0;
+  padding: 3px;
+  /* Each card is framed in its own colour, brightest when chosen. */
+  background: color-mix(in srgb, var(--accent) calc(55% + var(--near) * 45%), var(--bg));
+}
+/* The same shape for the frame and, 3px inside it, for the picture. */
+.picking .card,
+.picking .card span {
+  clip-path: polygon(
+    calc(var(--cut) + var(--lean)) 0,
+    calc(100% - var(--cut) + var(--lean)) 0,
+    calc(100% - var(--cut) - var(--lean)) 100%,
+    calc(var(--cut) - var(--lean)) 100%
+  );
+}
+.picking .card span {
+  position: relative;
+}
+.picking .card picture,
+.picking pre {
+  width: calc(100% - 2 * var(--lean));
+  margin-inline: var(--lean);
+  transform: skewX(var(--skew));
+}
+/* A sliver is washed in its project's colour and carries its name. */
+.picking .card span::before,
+.picking .card span::after {
+  position: absolute;
+  inset: 0;
+  /* Above the leaning picture, which would otherwise paint over them. */
+  z-index: 1;
+}
+.picking .card span::before {
+  content: "";
+  background: var(--bg);
+  opacity: calc((1 - var(--near)) * 0.82);
+}
+.picking .card span::after {
+  content: attr(data-name);
+  display: grid;
+  place-items: center;
+  writing-mode: vertical-rl;
+  rotate: 180deg;
+  color: var(--accent);
+  font:
+    800 clamp(1rem, 2.2vw, 1.75rem) / 1 "Bricolage Grotesque Variable",
+    system-ui,
+    sans-serif;
+  opacity: calc(1 - var(--near));
+}
+.picking .card:hover span::before {
+  opacity: calc((1 - var(--near)) * 0.55);
+}
+/* The clip would hide an outline, so focus recolours the frame instead. */
+.picking .card:focus-visible {
+  background: var(--fg);
+  padding: 6px;
+}
+.picking .caption {
+  position: absolute;
+  inset: calc(var(--top) + var(--card-h)) 0 auto;
+  visibility: hidden;
+  opacity: 0;
+}
+.picking [data-chosen] .caption {
+  visibility: visible;
+  opacity: 1;
+}
+
+/* Upright screens: a tall card, matching the phone screenshot inside it. */
+@media (max-aspect-ratio: 1/1) {
+  .picking main {
+    --card-h: max(6rem, min(100svh - 19rem, 150vw));
+    --card-w: min(72vw, var(--card-h) * 0.5);
+    --thin: clamp(2rem, 8vw, 5rem);
+    --gap: 0.5rem;
+    --lean: calc(var(--card-h) * 0.014);
+    --skew: -1.6deg;
+    min-height: calc(var(--card-h) + 14rem);
+  }
+  pre {
+    padding-inline: 1.5rem;
+  }
+}
+
+/* A phone held sideways: a tighter caption leaves the card some height. */
+@media (max-height: 560px) and (min-aspect-ratio: 1/1) {
+  .picking main {
+    --card-h: max(6rem, min(100svh - 12.5rem, 40vw));
+    --top: 0px;
+    min-height: calc(var(--card-h) + 8.5rem);
+  }
+  h2 {
+    font-size: 1.6rem;
+  }
+  .caption {
+    padding-block: 0.4rem;
+    font-size: 0.9rem;
+  }
+  .caption p {
+    margin-top: 0;
+    max-width: none;
+  }
+  .actions {
+    padding-top: 0.25rem;
+  }
+  .button {
+    min-height: 44px;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  body {
+    transition:
+      --bg 0.5s,
+      --fg 0.5s,
+      --accent 0.5s;
+  }
+  .picking main:not(.dragging) article:not(.jumped) .card {
+    transition:
+      translate 0.55s cubic-bezier(0.22, 1, 0.36, 1),
+      clip-path 0.55s cubic-bezier(0.22, 1, 0.36, 1),
+      background-color 0.55s;
+  }
+  .picking .card span {
+    transition: clip-path 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .picking .card span::before,
+  .picking .card span::after {
+    transition: opacity 0.3s;
+  }
+  .picking main.dragging .card span,
+  .picking .jumped .card span {
+    transition: none;
+  }
+  .picking .caption {
+    transition:
+      opacity 0.3s,
+      visibility 0.3s;
+  }
+}
