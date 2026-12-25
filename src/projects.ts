@@ -34,6 +34,14 @@ const SEASONAL = [
   ["wait", "6000"],
 ];
 
+// The dark theme with results open, since search is the point of the app.
+const SEARCH = [
+  ["set", "media", "dark"],
+  ["fill", "input[type=search]", "password manager"],
+  // Headless Chromium draws scrollbars, which push the phone layout off centre.
+  ["eval", "document.querySelectorAll('*').forEach((e) => (e.style.scrollbarWidth = 'none'))"],
+];
+
 // Order here is the order in the picker.
 export const PROJECTS: Project[] = [
   {
@@ -92,7 +100,11 @@ export const PROJECTS: Project[] = [
     repo: "seaxch",
     live: "https://seaxch.pages.dev",
     summary: "Instant search over the FMHY link directory, with no accounts or tracking.",
-    theme: { bg: "#8f3417", fg: "#fff3ea", accent: "#fff3ea", onAccent: "#6d250e" },
+    theme: { bg: "#2a6599", fg: "#f2f8ff", accent: "#f2f8ff", onAccent: "#1d4a73" },
+    prepare: {
+      desk: SEARCH,
+      phone: SEARCH,
+    },
   },
   {
     id: "cinedb",
