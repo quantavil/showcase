@@ -42,6 +42,8 @@ const SEARCH = [
   ["eval", "document.querySelectorAll('*').forEach((e) => (e.style.scrollbarWidth = 'none'))"],
 ];
 
+const DISMISS_TIP = [["eval", "document.querySelector('.hint button')?.click()"]];
+
 // Order here is the order in the picker.
 export const PROJECTS: Project[] = [
   {
@@ -113,5 +115,18 @@ export const PROJECTS: Project[] = [
     live: "https://cinedb.pages.dev",
     summary: "Popular movies and series with fast search, filters and a private watchlist.",
     theme: { bg: "#10343a", fg: "#eafaf7", accent: "#7ee0cd", onAccent: "#08262a" },
+  },
+  {
+    id: "gitradar",
+    name: "GitRadar",
+    repo: "gitradar",
+    live: "https://gitradar.pages.dev",
+    summary: "Trending GitHub repos by day, week, month or year, with AI picks on your own key.",
+    theme: { bg: "#f2eee0", fg: "#121211", accent: "#121211", onAccent: "#ffdc57" },
+    // The first-visit tip would cover part of the list.
+    prepare: {
+      desk: DISMISS_TIP,
+      phone: DISMISS_TIP,
+    },
   },
 ];
